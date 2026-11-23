@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>B3-1 아키텍처</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  html, body { margin: 0; background: #ffffff; }
+  svg { display: block; font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif; }
+  .t26 { font-size: 26px; font-weight: 700; fill: #0f172a; }
+  .t18 { font-size: 18px; font-weight: 700; }
+  .t15 { font-size: 15px; font-weight: 700; fill: #0f172a; }
+  .t13 { font-size: 13px; fill: #334155; }
+  .mono { font-family: "SF Mono", Menlo, monospace; font-size: 13px; fill: #334155; }
+  .muted { fill: #64748b; }
+</style>
+</head>
+<body>
+<!-- docs/architecture.png 의 원본. 고친 뒤 PNG 를 다시 만든다(README 참고) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="aOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="aGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+
+  <!-- 제목 -->
+  <text x="40" y="56" class="t26">B3-1 아키텍처 · LH 전세임대 매물 지도</text>
+  <text x="40" y="84" class="t13 muted">AWS 서울 리전 · 2026-11-12 · 외부 접속 검증 방식 B(/health) · 보너스 1 HTTPS · 보너스 2 Docker</text>
+
+  <!-- 인터넷 쪽 -->
+  <text x="40" y="142" class="t18" fill="#475569">인터넷</text>
+  <rect x="40" y="160" width="290" height="104" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="190" class="t15">사용자 · 평가자 브라우저</text>
+  <text x="58" y="216" class="mono">https://codyssey.duckdns.org</text>
+  <text x="58" y="240" class="mono">http://13.124.254.235/health</text>
+
+  <line x1="185" y1="264" x2="185" y2="290" stroke="#64748b" stroke-width="1.5" marker-end="url(#aGray)"/>
+  <text x="196" y="282" class="t13 muted">이름 조회</text>
+  <rect x="40" y="292" width="290" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="322" class="t15">DuckDNS (DNS)</text>
+  <text x="58" y="348" class="mono">codyssey.duckdns.org</text>
+  <text x="58" y="372" class="t13">A 레코드 → 13.124.254.235</text>
+
+  <rect x="40" y="408" width="290" height="100" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="438" class="t15">관리자 맥</text>
+  <text x="58" y="464" class="mono">ssh -i ~/.ssh/b3-1-key ubuntu@…</text>
+  <text x="58" y="490" class="t13">출발지 = 내 네트워크 /26 · 키 로그인만</text>
+
+  <rect x="40" y="560" width="290" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="590" class="t15">LH 전세임대포털</text>
+  <text x="58" y="614" class="mono">jeonse.lh.or.kr · 443</text>
+
+  <rect x="40" y="652" width="290" height="88" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="682" class="t15">패키지 · 이미지 · 인증서</text>
+  <text x="58" y="706" class="t13">apt 미러 80 · Docker Hub 443</text>
+  <text x="58" y="728" class="t13">Let's Encrypt 443</text>
+
+  <!-- 리전 -->
+  <rect x="370" y="112" width="1190" height="836" rx="14" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="390" y="140" class="t15" fill="#475569">AWS 클라우드 · 서울 리전 ap-northeast-2</text>
+
+  <!-- VPC -->
+  <rect x="440" y="156" width="1100" height="776" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="530" y="186" class="t18" fill="#166534">VPC  b3-1-vpc  ·  10.0.0.0/16</text>
+
+  <!-- 라우팅 테이블 -->
+  <rect x="530" y="206" width="380" height="100" rx="10" fill="#ffffff" stroke="#16a34a"/>
+  <text x="548" y="234" class="t15">라우팅 테이블  b3-1-public-rt</text>
+  <text x="548" y="260" class="mono">10.0.0.0/16 → local</text>
+  <text x="548" y="284" class="mono" fill="#6d28d9">0.0.0.0/0  → b3-1-igw</text>
+  <path d="M530,280 L494,280 L494,408" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <line x1="720" y1="306" x2="720" y2="326" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="730" y="321" class="t13 muted">서브넷에 명시 연결</text>
+
+  <!-- 퍼블릭 서브넷 -->
+  <rect x="530" y="326" width="990" height="586" rx="10" fill="#e8fbef" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="550" y="352" class="t15" fill="#166534">퍼블릭 서브넷  b3-1-public-subnet  ·  10.0.1.0/24  ·  ap-northeast-2a</text>
+  <text x="550" y="374" class="t13">공인 IP 자동 할당 켬</text>
+
+  <!-- 보안 그룹 -->
+  <rect x="566" y="390" width="918" height="502" rx="10" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="586" y="414" class="t15" fill="#b91c1c">보안 그룹  b3-1-web-sg</text>
+  <text x="790" y="414" class="t13">인바운드 80 · 443 ← 0.0.0.0/0,  22 ← 내 네트워크 /26   ·   아웃바운드 80 · 443 → 0.0.0.0/0</text>
+  <text x="586" y="436" class="t13 muted">0.0.0.0/0 에 모든 포트를 여는 규칙 없음 · 응답은 연결 상태를 기억해 자동 허용</text>
+
+  <!-- EC2 -->
+  <rect x="600" y="452" width="850" height="340" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="620" y="482" class="t18" fill="#9a3412">EC2  b3-1-web</text>
+  <text x="620" y="504" class="t13">t3.micro(크레딧 Standard) · Ubuntu 24.04 · gp3 8GiB · 공인 13.124.254.235 · 사설 10.0.1.250</text>
+
+  <rect x="628" y="520" width="250" height="164" rx="8" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="644" y="546" class="t15">Nginx (호스트)</text>
+  <text x="644" y="570" class="t13">80 · 443 수신, TLS 종료</text>
+  <text x="644" y="594" class="t13">인증서: Let's Encrypt</text>
+  <text x="644" y="618" class="t13">/health → 200 OK (직접 응답)</text>
+  <text x="644" y="642" class="t13">나머지 → 127.0.0.1:4801</text>
+  <text x="644" y="666" class="t13 muted">http → https 자동 이동 없음</text>
+
+  <rect x="910" y="520" width="250" height="164" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="926" y="546" class="t15">Docker 컨테이너 lh-finder</text>
+  <text x="926" y="570" class="mono">python:3.12-slim 기반</text>
+  <text x="926" y="594" class="mono">server.py --public</text>
+  <text x="926" y="618" class="t13">127.0.0.1:4801 (밖에서 안 보임)</text>
+  <text x="926" y="642" class="t13">메모리 600MB 제한</text>
+  <text x="926" y="666" class="t13">죽거나 재부팅되면 자동 재시작</text>
+
+  <rect x="1190" y="520" width="232" height="164" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="1206" y="546" class="t15">데이터 (호스트 폴더)</text>
+  <text x="1206" y="570" class="mono">/srv/lh-finder/data</text>
+  <text x="1206" y="594" class="t13">컨테이너 /app/data 로 연결</text>
+  <text x="1206" y="618" class="t13">SQLite · 공개판만</text>
+  <text x="1206" y="642" class="t13">다방 · 중개사 연락처 없음</text>
+
+  <rect x="910" y="700" width="250" height="72" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="926" y="726" class="t15">cron (호스트) 매일 04:10</text>
+  <text x="926" y="750" class="mono">docker exec … collect.py</text>
+
+  <line x1="878" y1="590" x2="908" y2="590" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aBlue)"/>
+  <line x1="1160" y1="590" x2="1188" y2="590" stroke="#64748b" stroke-width="1.5" marker-start="url(#aGray)" marker-end="url(#aGray)"/>
+  <line x1="1035" y1="700" x2="1035" y2="686" stroke="#16a34a" stroke-width="1.5" marker-end="url(#aGreen)"/>
+
+  <!-- 인터넷 게이트웨이 (VPC 경계에 붙음) -->
+  <rect x="376" y="410" width="128" height="92" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="440" y="446" class="t15" text-anchor="middle">인터넷</text>
+  <text x="440" y="466" class="t15" text-anchor="middle">게이트웨이</text>
+  <text x="440" y="488" class="mono" text-anchor="middle">b3-1-igw</text>
+
+  <!-- ① 요청 / 응답 -->
+  <text x="380" y="382" class="t13" fill="#2563eb">① 요청</text>
+  <text x="380" y="400" class="t13" fill="#2563eb">80 · 443</text>
+  <path d="M330,200 L352,200 L352,428 L374,428" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aBlue)"/>
+  <path d="M504,436 L548,436 L548,580 L626,580" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#aBlue)"/>
+  <path d="M628,610 L560,610 L560,462 L506,462" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#aBlue)"/>
+  <path d="M376,450 L342,450 L342,228 L332,228" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#aBlue)"/>
+
+  <!-- ② SSH -->
+  <path d="M330,478 L374,478" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#aOrange)"/>
+  <path d="M504,486 L536,486 L536,740 L598,740" fill="none" stroke="#ea580c" stroke-width="2.5" marker-end="url(#aOrange)"/>
+  <text x="620" y="764" class="t13" fill="#c2410c">② SSH 22 · 출발지 내 네트워크 /26</text>
+
+  <!-- ③ 서버가 밖으로 나가는 요청 -->
+  <path d="M1035,772 L1035,852 L520,852 L520,520 L452,520 L452,504" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#aGreen)"/>
+  <text x="586" y="876" class="t13" fill="#15803d">③ 서버가 밖으로 나가는 요청 443 · 80 (LH 수집 · apt · Docker Hub · Let's Encrypt)</text>
+  <path d="M400,504 L400,696 L332,696" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#aGreen)"/>
+  <path d="M400,596 L332,596" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#aGreen)"/>
+
+  <!-- 범례 -->
+  <line x1="40" y1="974" x2="76" y2="974" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="84" y="979" class="t13">요청</text>
+  <line x1="140" y1="974" x2="176" y2="974" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="184" y="979" class="t13">응답 (같은 길로 되돌아감)</text>
+  <line x1="370" y1="974" x2="406" y2="974" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="414" y="979" class="t13">관리용 SSH</text>
+  <line x1="510" y1="974" x2="546" y2="974" stroke="#16a34a" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="554" y="979" class="t13">서버가 밖으로 나가는 요청</text>
+  <line x1="760" y1="974" x2="796" y2="974" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text x="804" y="979" class="t13">기본 경로 0.0.0.0/0 → 인터넷 게이트웨이</text>
+  <text x="1560" y="979" class="t13 muted" text-anchor="end">만들지 않은 것: NAT 게이트웨이 · 로드 밸런서 · Elastic IP · RDS</text>
+</svg>
+</body>
+</html>

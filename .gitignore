@@ -1,0 +1,10 @@
+# 과제 원문은 공개 저장소에 올리지 않는다
+project.md
+project.md.bak
+
+# SSH 키는 어떤 경우에도 커밋하지 않는다
+*.pem
+b3-1-key
+b3-1-key.pub
+
+.DS_Store
