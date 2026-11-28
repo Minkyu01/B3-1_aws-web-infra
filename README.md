@@ -3,6 +3,8 @@
 AWS 서울 리전에 VPC를 직접 만들고, EC2(Ubuntu + Nginx)를 올려 외부에서 접속할 수 있는 웹 서비스를 구성한다.
 보안 그룹은 필요한 포트만 열고, IAM 사용자는 EC2/VPC 작업에 필요한 권한만 갖는다.
 
+> 2026-11-28 동료 평가를 통과한 뒤 이 과제로 만든 AWS 리소스(EC2·EBS·보안 그룹·키 페어·VPC·서브넷·라우팅 테이블·인터넷 게이트웨이·IAM 사용자와 정책)를 모두 지웠다. 그래서 아래 주소는 지금 열리지 않는다. 지운 과정과 증빙(모든 리전 요약, 11월 청구 USD 0.00)은 [`docs/cleanup-checklist.md`](docs/cleanup-checklist.md) §3 에 있다.
+
 ## 아키텍처
 
 ![B3-1 아키텍처](docs/architecture.png)
@@ -54,7 +56,7 @@ AWS 서울 리전에 VPC를 직접 만들고, EC2(Ubuntu + Nginx)를 올려 외�
 | 아키텍처 다이어그램 | `docs/architecture.png` (원본 `docs/architecture.html`) | 완료 (2026-11-12) |
 | 외부 접속 증빙 | 이 README + `docs/screenshots/` 07·08·09 (HTTPS 10·10b, Docker 11·12) | 완료 (2026-11-12) |
 | 트러블슈팅 보고서 | `docs/troubleshooting.md` | 사례 2건 (2026-11-12) |
-| 리소스 정리 체크리스트 | `docs/cleanup-checklist.md` | 생성 기록 완료, 정리는 평가 뒤 |
+| 리소스 정리 체크리스트 | `docs/cleanup-checklist.md` | 생성 기록 완료, 2026-11-28 정리 완료·증빙 첨부 |
 
 작업 문서
 - `docs/setup-guide.md` — 콘솔 작업 순서 (단계마다 명세 조항, 확인, 캡처)
